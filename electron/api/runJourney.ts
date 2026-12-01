@@ -31,6 +31,7 @@ import isDev from 'electron-is-dev';
 import type { RunJourneyOptions, StepEndEvent, StepStatus, TestEvent } from '../../common/types';
 
 import { JOURNEY_DIR, PLAYWRIGHT_BROWSERS_PATH, EXECUTABLE_PATH } from '../config';
+import { getExtraChromiumArgs } from '../chromiumArgs';
 import { SyntheticsManager } from '../syntheticsManager';
 
 export async function runJourney(
@@ -126,7 +127,12 @@ export async function runJourney(
 
   try {
     const isProject = data.isProject;
-    const playwrightOptions = JSON.stringify({ executablePath: EXECUTABLE_PATH });
+    // extra Chromium flags from RECORDER_CHROMIUM_ARGS (see chromiumArgs.ts)
+    const extraChromiumArgs = getExtraChromiumArgs();
+    const playwrightOptions = JSON.stringify({
+      executablePath: EXECUTABLE_PATH,
+      ...(extraChromiumArgs.length > 0 ? { args: extraChromiumArgs } : {}),
+    });
     const args = [
       '--no-headless',
       '--reporter=json',

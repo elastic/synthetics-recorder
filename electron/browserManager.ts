@@ -24,6 +24,7 @@ THE SOFTWARE.
 import { chromium, Browser, BrowserContext } from 'playwright-core';
 import logger from 'electron-log';
 import { EXECUTABLE_PATH } from './config';
+import { getExtraChromiumArgs } from './chromiumArgs';
 
 const IS_TEST_ENV = process.env.NODE_ENV === 'test';
 const CDP_TEST_PORT = parseInt(process.env.TEST_PORT ?? '61337') + 1;
@@ -52,7 +53,11 @@ export class BrowserManager {
       headless: IS_TEST_ENV,
       executablePath: EXECUTABLE_PATH,
       chromiumSandbox: true,
-      args: IS_TEST_ENV ? [`--remote-debugging-port=${CDP_TEST_PORT}`] : [],
+      args: [
+        ...(IS_TEST_ENV ? [`--remote-debugging-port=${CDP_TEST_PORT}`] : []),
+        // extra Chromium flags from RECORDER_CHROMIUM_ARGS (see chromiumArgs.ts)
+        ...getExtraChromiumArgs(),
+      ],
     });
 
     const context = await browser.newContext();

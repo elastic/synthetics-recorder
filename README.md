@@ -36,6 +36,26 @@ After the test concludes, the Recorder will display results on a per-step basis.
 When you are satisfied with the script you have generated, you can save it to file using the `Export script` button.
 Additionally, you can display the generated JavaScript code using the `Show script` feature.
 
+#### Passing extra arguments to Chromium
+
+You can pass extra launch arguments to the Chromium browser used by the Recorder by setting the `RECORDER_CHROMIUM_ARGS` environment variable before starting the application.
+Arguments are separated by whitespace; values containing spaces are not supported.
+They are applied both to the recording browser and to the browser used by the `Test` button.
+When the variable is not set, the Recorder behaves as usual.
+
+For example, on a workstation where the browser would otherwise sign in automatically with the current Windows account (Kerberos/NTLM single sign-on), you can disable automatic authentication so that the login form is shown and can be recorded with a dedicated account:
+
+```powershell
+# Windows PowerShell
+$env:RECORDER_CHROMIUM_ARGS = "--auth-server-allowlist=none"
+& "Elastic Synthetics Recorder.exe"
+```
+
+On macOS and Linux, export the variable in a shell and start the Recorder from that same shell.
+
+Note that browser policies set by an administrator (for example `AuthServerAllowlist` defined through a GPO) take precedence over command-line arguments.
+You can check which arguments are applied by opening `chrome://version` in the recording browser.
+
 ### Develop
 
 **Note:** the recorder is intended to be run against a specific version of `node`/`npm`.
